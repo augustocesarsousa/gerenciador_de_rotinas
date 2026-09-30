@@ -53,6 +53,9 @@ public record BankAccountResponseRecord(
     @Schema(description = "Data-base do saldo inicial", example = "2026-01-01")
     LocalDate initialBalanceDate,
 
+    @Schema(description = "Saldo atual da conta", example = "1500.00")
+    BigDecimal currentBalance,
+
     @Schema(description = "Status da conta no sistema (ACTIVE / INACTIVE)", example = "ACTIVE")
     EntityStatus status,
 
@@ -84,6 +87,7 @@ public record BankAccountResponseRecord(
             entity.getProjectOrAgreement(),
             entity.getInitialBalance(),
             entity.getInitialBalanceDate(),
+            entity.getCurrentBalance(),
             entity.getStatus(),
             entity.getCreatedAt(),
             entity.getUpdatedAt(),

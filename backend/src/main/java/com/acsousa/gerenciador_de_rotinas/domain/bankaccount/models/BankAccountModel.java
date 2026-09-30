@@ -83,6 +83,14 @@ public class BankAccountModel implements Serializable {
     private LocalDate initialBalanceDate;
 
     @NotNull
+    @Column(name = "current_balance", nullable = false, precision = 15, scale = 2)
+    private BigDecimal currentBalance;
+
+    @Version
+    @Column(name = "version")
+    private Long version;
+
+    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EntityStatus status;
