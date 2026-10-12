@@ -165,6 +165,68 @@ class UpdateFinancialEntryUseCaseTest {
     }
 
     @Test
+    @DisplayName("Deve recalcular saldo na alteração simples de valor mantendo a mesma operação DEBIT (Débito de 100 para 150 deduz mais 50)")
+    void shouldDeductAdditionalAmountWhenDebitValueIncreases() {
+        // given: conta com saldo 1000.00. Lançamento anterior era DEBIT de 100.00.
+        existingEntry.setOperationType(OperationType.DEBIT);
+        existingEntry.setAmount(new BigDecimal("100.00"));
+        // Saldo inicial é 1000.00. Se reverter débito de 100: saldo vai para 1100. Se aplicar débito de 150: saldo final = 950.00 (-50 líquido).
+        FinancialEntryUpdateRecord updateRecord = new FinancialEntryUpdateRecord(
+                OperationType.DEBIT,
+                1L, 1L, 1L, 1L, 1L, null,
+                new BigDecimal("150.00"),
+                LocalDate.of(2026, 3, 5), LocalDate.of(2026, 3, 5),
+                null, "Aumento de débito", 1L
+        );
+
+        when(financialEntryRepository.findById(100L)).thenReturn(Optional.of(existingEntry));
+        when(personRepository.findById(1L)).thenReturn(Optional.of(person));
+        when(paymentMethodRepository.findById(1L)).thenReturn(Optional.of(paymentMethod));
+        when(entryTypeRepository.findById(1L)).thenReturn(Optional.of(entryType));
+        when(entryReasonRepository.findById(1L)).thenReturn(Optional.of(entryReason));
+        when(financialEntryRepository.save(any(FinancialEntryModel.class))).thenReturn(existingEntry);
+
+        // when
+        FinancialEntryResponseRecord response = useCase.execute(100L, updateRecord);
+
+        // then
+        assertThat(response).isNotNull();
+        assertThat(account1.getCurrentBalance()).isEqualByComparingTo("950.00");
+        verify(bankAccountRepository).save(account1);
+    }
+
+    @Test
+    @DisplayName("Deve recalcular saldo na inversão de operação DEBIT de 100 para CREDIT de 100 (variação líquida de +200)")
+    void shouldInvertOperationFromDebitToCreditAndAddNet200ToBalance() {
+        // given: conta com saldo 1000.00. Lançamento anterior era DEBIT de 100.00.
+        existingEntry.setOperationType(OperationType.DEBIT);
+        existingEntry.setAmount(new BigDecimal("100.00"));
+        // Reversão de débito: 1000 + 100 = 1100. Aplicação de crédito de 100: 1100 + 100 = 1200.00 (+200 líquido).
+        FinancialEntryUpdateRecord updateRecord = new FinancialEntryUpdateRecord(
+                OperationType.CREDIT,
+                1L, 1L, 1L, 1L, 1L, null,
+                new BigDecimal("100.00"),
+                LocalDate.of(2026, 3, 5), LocalDate.of(2026, 3, 5),
+                null, "Inversão débito para crédito", 1L
+        );
+
+        when(financialEntryRepository.findById(100L)).thenReturn(Optional.of(existingEntry));
+        when(personRepository.findById(1L)).thenReturn(Optional.of(person));
+        when(paymentMethodRepository.findById(1L)).thenReturn(Optional.of(paymentMethod));
+        when(entryTypeRepository.findById(1L)).thenReturn(Optional.of(entryType));
+        when(entryReasonRepository.findById(1L)).thenReturn(Optional.of(entryReason));
+        when(financialEntryRepository.save(any(FinancialEntryModel.class))).thenReturn(existingEntry);
+
+        // when
+        FinancialEntryResponseRecord response = useCase.execute(100L, updateRecord);
+
+        // then
+        assertThat(response).isNotNull();
+        assertThat(account1.getCurrentBalance()).isEqualByComparingTo("1200.00");
+        verify(bankAccountRepository).save(account1);
+    }
+
+    @Test
     @DisplayName("Deve reverter saldo na conta antiga e aplicar na nova conta ao transferir lançamento")
     void shouldUpdateEntryAndRebalanceDifferentAccountsWhenAccountChanged() {
         // given: era CREDIT de 200 na account1 (saldo 1000).
