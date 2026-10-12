@@ -55,8 +55,19 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/project/project.routes').then((m) => m.projectRoutes),
       },
+      {
+        path: 'financeiro/lancamentos',
+        loadChildren: () =>
+          import('./features/financial-entry/financial-entry.routes').then(
+            (fe) => fe.financialEntryRoutes
+          ),
+      },
+      {
+        path: 'finance/fluxo',
+        redirectTo: 'financeiro/lancamentos',
+        pathMatch: 'full',
+      },
       { path: 'finance/cadastros', component: ContentComponent },
-      { path: 'finance/fluxo', component: ContentComponent },
     ],
   },
   {

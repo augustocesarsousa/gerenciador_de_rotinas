@@ -1,0 +1,220 @@
+<div class="p-6 max-w-xl">
+  <h1 class="text-2xl font-bold mb-4 text-gray-900">
+    {{ isEditMode() ? 'Edição de lançamento' : 'Cadastro de lançamento' }}
+  </h1>
+
+  @if (isLoading()) {
+    <div class="py-8 text-gray-500 flex items-center gap-2">
+      <mat-icon class="text-blue-600 animate-spin">sync</mat-icon>
+      <span>Carregando dados do lançamento...</span>
+    </div>
+  } @else if (formReady()) {
+    <form [formGroup]="entryForm" (ngSubmit)="saveEntry()" class="grid grid-cols-1 gap-2">
+      <!-- MODO EDIÇÃO: Id -->
+      @if (isEditMode()) {
+        <mat-form-field appearance="outline">
+          <mat-label>Id</mat-label>
+          <input matInput type="number" formControlName="id" />
+        </mat-form-field>
+
+        <!-- MODO EDIÇÃO: Status e Ação de Cancelamento -->
+        <div class="p-3 my-2 border rounded-md flex items-center justify-between"
+             [ngClass]="entryStatus() === 'CONFIRMED' ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'">
+          <div>
+            <span class="text-xs uppercase font-semibold text-gray-500">Status do Lançamento:</span>
+            <div class="font-bold text-sm" [ngClass]="entryStatus() === 'CONFIRMED' ? 'text-emerald-700' : 'text-red-700'">
+              {{ entryStatus() === 'CONFIRMED' ? 'CONFIRMADO' : 'CANCELADO' }}
+            </div>
+          </div>
+
+          @if (entryStatus() === 'CONFIRMED') {
+            <button
+              mat-stroked-button
+              type="button"
+              class="border-red-600! text-red-600! hover:bg-red-50! rounded-full px-4 py-1 text-xs"
+              (click)="cancelEntry()"
+            >
+              <mat-icon class="text-sm">block</mat-icon>
+              Cancelar Lançamento
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Tipo de Operação* (Radio Group Horizontal) -->
+      <div class="my-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Operação*</label>
+        <mat-radio-group formControlName="operationType" class="flex flex-row gap-6">
+          <mat-radio-button value="CREDIT">
+            <span class="text-emerald-700 font-medium">Crédito (Entrada)</span>
+          </mat-radio-button>
+          <mat-radio-button value="DEBIT">
+            <span class="text-red-700 font-medium">Débito (Saída)</span>
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+
+      <!-- Conta Bancária* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Conta Bancária*</mat-label>
+        <mat-select formControlName="bankAccountId">
+          <mat-option value="">Selecione a conta bancária...</mat-option>
+          @for (acc of bankAccounts(); track acc.id) {
+            <mat-option [value]="acc.id">
+              {{ acc.description }}
+            </mat-option>
+          }
+        </mat-select>
+        @if (entryForm.get('bankAccountId')?.touched && entryForm.get('bankAccountId')?.hasError('required')) {
+          <mat-error>Conta bancária é obrigatória</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Favorecido / Pagador (Pessoa)* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Favorecido / Pagador (Pessoa)*</mat-label>
+        <mat-select formControlName="personId">
+          <mat-option value="">Selecione a pessoa...</mat-option>
+          @for (p of persons(); track p.id) {
+            <mat-option [value]="p.id">{{ p.name }}</mat-option>
+          }
+        </mat-select>
+        @if (entryForm.get('personId')?.touched && entryForm.get('personId')?.hasError('required')) {
+          <mat-error>Pessoa é obrigatória</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Valor (R$)* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Valor (R$)*</mat-label>
+        <input matInput formControlName="amount" type="number" step="0.01" min="0.01" placeholder="0.00" />
+        <span matPrefix class="mr-1 text-gray-500 font-medium">R$&nbsp;</span>
+        @if (entryForm.get('amount')?.touched && entryForm.get('amount')?.hasError('required')) {
+          <mat-error>Valor é obrigatório</mat-error>
+        }
+        @if (entryForm.get('amount')?.touched && entryForm.get('amount')?.hasError('min')) {
+          <mat-error>Valor mínimo permitido é R$ 0,01</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Data do Pagamento* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Data do Pagamento*</mat-label>
+        <input matInput formControlName="paymentDate" type="date" />
+        @if (entryForm.get('paymentDate')?.touched && entryForm.get('paymentDate')?.hasError('required')) {
+          <mat-error>Data de pagamento é obrigatória</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Data da Competência* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Data da Competência*</mat-label>
+        <input matInput formControlName="competenceDate" type="date" />
+        @if (entryForm.get('competenceDate')?.touched && entryForm.get('competenceDate')?.hasError('required')) {
+          <mat-error>Data de competência é obrigatória</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Forma de Pagamento* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Forma de Pagamento*</mat-label>
+        <mat-select formControlName="paymentMethodId">
+          <mat-option value="">Selecione a forma de pagamento...</mat-option>
+          @for (pm of paymentMethods(); track pm.id) {
+            <mat-option [value]="pm.id">{{ pm.description }}</mat-option>
+          }
+        </mat-select>
+        @if (entryForm.get('paymentMethodId')?.touched && entryForm.get('paymentMethodId')?.hasError('required')) {
+          <mat-error>Forma de pagamento é obrigatória</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Tipo de Lançamento (Categoria Macro)* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo de Lançamento (Categoria Macro)*</mat-label>
+        <mat-select formControlName="entryTypeId">
+          <mat-option value="">Selecione o tipo de lançamento...</mat-option>
+          @for (et of entryTypes(); track et.id) {
+            <mat-option [value]="et.id">{{ et.description }}</mat-option>
+          }
+        </mat-select>
+        @if (entryForm.get('entryTypeId')?.touched && entryForm.get('entryTypeId')?.hasError('required')) {
+          <mat-error>Tipo de lançamento é obrigatório</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Motivo de Lançamento (Subcategoria)* -->
+      <mat-form-field appearance="outline">
+        <mat-label>Motivo de Lançamento (Subcategoria)*</mat-label>
+        <mat-select formControlName="entryReasonId">
+          <mat-option value="">Selecione o motivo de lançamento...</mat-option>
+          @for (er of entryReasons(); track er.id) {
+            <mat-option [value]="er.id">{{ er.description }}</mat-option>
+          }
+        </mat-select>
+        @if (entryForm.get('entryReasonId')?.touched && entryForm.get('entryReasonId')?.hasError('required')) {
+          <mat-error>Motivo de lançamento é obrigatório</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Projeto (Opcional) -->
+      <mat-form-field appearance="outline">
+        <mat-label>Projeto / Convênio Vinculado</mat-label>
+        <mat-select formControlName="projectId">
+          <mat-option [value]="null">Nenhum projeto vinculado</mat-option>
+          @for (proj of projects(); track proj.id) {
+            <mat-option [value]="proj.id">{{ proj.description }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Número do Documento -->
+      <mat-form-field appearance="outline">
+        <mat-label>Número do Documento (NF, Recibo)</mat-label>
+        <input matInput formControlName="documentNumber" type="text" maxlength="60" placeholder="Ex: NF-12345" />
+      </mat-form-field>
+
+      <!-- Descrição -->
+      <mat-form-field appearance="outline">
+        <mat-label>Descrição / Observação</mat-label>
+        <textarea matInput formControlName="description" rows="3" maxlength="255" placeholder="Detalhes do lançamento..."></textarea>
+      </mat-form-field>
+
+      <!-- MODO EDIÇÃO: Datas de Auditoria -->
+      @if (isEditMode()) {
+        <mat-form-field appearance="outline">
+          <mat-label>Data de criação</mat-label>
+          <input matInput type="text" formControlName="createdAt" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Data de alteração</mat-label>
+          <input matInput type="text" formControlName="updatedAt" />
+        </mat-form-field>
+      }
+
+      <!-- Botões -->
+      <div class="flex items-center gap-4 pt-4">
+        <button
+          mat-flat-button
+          type="submit"
+          class="bg-emerald-600! hover:bg-emerald-700! text-white! rounded-full px-8 py-2.5 flex items-center justify-center gap-2 shadow-md transition duration-200"
+          [disabled]="entryForm.invalid || (isEditMode() && entryStatus() === 'CANCELLED')"
+        >
+          <mat-icon>save</mat-icon>
+          Salvar
+        </button>
+
+        <button
+          mat-flat-button
+          type="button"
+          class="bg-red-600! hover:bg-red-700! text-white! rounded-full px-8 py-2.5 flex items-center justify-center gap-2 shadow-md transition duration-200"
+          (click)="returnToSearch()"
+        >
+          <mat-icon>cancel</mat-icon>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  }
+</div>
