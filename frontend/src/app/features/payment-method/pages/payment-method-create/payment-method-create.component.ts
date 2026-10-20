@@ -28,6 +28,7 @@ export class PaymentMethodCreateComponent {
   private readonly router = inject(Router);
   private readonly paymentMethodService = inject(PaymentMethodService);
   private readonly toastr = inject(ToastrService);
+  private readonly userIdEdit = 1;
 
   paymentMethodCreateForm: FormGroup = this.fb.group({
     description: ['', [Validators.required, Validators.maxLength(100)]],
@@ -41,6 +42,7 @@ export class PaymentMethodCreateComponent {
 
     const payload: PaymentMethodCreateRequest = {
       description: this.paymentMethodCreateForm.value.description.trim(),
+      userIdEdit: this.userIdEdit,
     };
 
     this.paymentMethodService.create(payload).subscribe({

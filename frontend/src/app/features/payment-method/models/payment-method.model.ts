@@ -11,11 +11,13 @@ export interface PaymentMethodResponse {
 
 export interface PaymentMethodCreateRequest {
   description: string;
+  userIdEdit: number;
 }
 
 export interface PaymentMethodUpdateRequest {
   description: string;
   status: Status;
+  userIdEdit: number;
 }
 
 export interface PaymentMethodQueryFilter {

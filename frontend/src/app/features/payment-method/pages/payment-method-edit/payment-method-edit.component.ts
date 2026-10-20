@@ -32,6 +32,7 @@ export class PaymentMethodEditComponent implements OnInit {
   private readonly paymentMethodService = inject(PaymentMethodService);
   private readonly toastr = inject(ToastrService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly userIdEdit = 1;
 
   readonly formReady = signal<boolean>(false);
   readonly isLoading = signal<boolean>(true);
@@ -96,6 +97,7 @@ export class PaymentMethodEditComponent implements OnInit {
     const payload: PaymentMethodUpdateRequest = {
       description: this.paymentMethodEditForm.value.description.trim(),
       status: this.paymentMethodEditForm.value.status,
+      userIdEdit: this.userIdEdit,
     };
 
     this.paymentMethodService.update(this.paymentMethodId, payload).subscribe({
