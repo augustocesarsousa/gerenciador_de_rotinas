@@ -32,6 +32,7 @@ export class ProjectEditComponent implements OnInit {
   private readonly projectService = inject(ProjectService);
   private readonly toastr = inject(ToastrService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly userIdEdit = 1;
 
   readonly formReady = signal<boolean>(false);
   readonly isLoading = signal<boolean>(true);
@@ -96,6 +97,7 @@ export class ProjectEditComponent implements OnInit {
     const payload: ProjectUpdateRequest = {
       description: this.projectEditForm.value.description.trim(),
       status: this.projectEditForm.value.status,
+      userIdEdit: this.userIdEdit,
     };
 
     this.projectService.update(this.projectId, payload).subscribe({

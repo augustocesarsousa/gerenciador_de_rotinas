@@ -11,11 +11,13 @@ export interface ProjectResponse {
 
 export interface ProjectCreateRequest {
   description: string;
+  userIdEdit: number;
 }
 
 export interface ProjectUpdateRequest {
   description: string;
   status: Status;
+  userIdEdit: number;
 }
 
 export interface ProjectQueryFilter {

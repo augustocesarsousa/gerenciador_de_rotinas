@@ -28,6 +28,7 @@ export class ProjectCreateComponent {
   private readonly router = inject(Router);
   private readonly projectService = inject(ProjectService);
   private readonly toastr = inject(ToastrService);
+  private readonly userIdEdit = 1;
 
   projectCreateForm: FormGroup = this.fb.group({
     description: ['', [Validators.required, Validators.maxLength(100)]],
@@ -41,6 +42,7 @@ export class ProjectCreateComponent {
 
     const payload: ProjectCreateRequest = {
       description: this.projectCreateForm.value.description.trim(),
+      userIdEdit: this.userIdEdit,
     };
 
     this.projectService.create(payload).subscribe({
