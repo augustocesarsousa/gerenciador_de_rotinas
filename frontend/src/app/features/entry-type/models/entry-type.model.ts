@@ -11,11 +11,13 @@ export interface EntryTypeResponse {
 
 export interface EntryTypeCreateRequest {
   description: string;
+  userIdEdit: number;
 }
 
 export interface EntryTypeUpdateRequest {
   description: string;
   status: Status;
+  userIdEdit: number;
 }
 
 export interface EntryTypeQueryFilter {

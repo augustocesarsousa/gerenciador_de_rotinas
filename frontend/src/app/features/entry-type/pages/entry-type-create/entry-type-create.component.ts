@@ -28,6 +28,7 @@ export class EntryTypeCreateComponent {
   private readonly router = inject(Router);
   private readonly entryTypeService = inject(EntryTypeService);
   private readonly toastr = inject(ToastrService);
+  private readonly userIdEdit = 1;
 
   entryTypeCreateForm: FormGroup = this.fb.group({
     description: ['', [Validators.required, Validators.maxLength(100)]],
@@ -41,6 +42,7 @@ export class EntryTypeCreateComponent {
 
     const payload: EntryTypeCreateRequest = {
       description: this.entryTypeCreateForm.value.description.trim(),
+      userIdEdit: this.userIdEdit,
     };
 
     this.entryTypeService.create(payload).subscribe({
