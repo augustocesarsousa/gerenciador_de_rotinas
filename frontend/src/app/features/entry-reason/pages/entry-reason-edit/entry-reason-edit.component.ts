@@ -32,6 +32,7 @@ export class EntryReasonEditComponent implements OnInit {
   private readonly entryReasonService = inject(EntryReasonService);
   private readonly toastr = inject(ToastrService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly userIdEdit = 1;
 
   readonly formReady = signal<boolean>(false);
   readonly isLoading = signal<boolean>(true);
@@ -96,6 +97,7 @@ export class EntryReasonEditComponent implements OnInit {
     const payload: EntryReasonUpdateRequest = {
       description: this.entryReasonEditForm.value.description.trim(),
       status: this.entryReasonEditForm.value.status,
+      userIdEdit: this.userIdEdit,
     };
 
     this.entryReasonService.update(this.entryReasonId, payload).subscribe({

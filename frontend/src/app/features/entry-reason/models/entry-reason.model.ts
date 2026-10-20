@@ -11,11 +11,13 @@ export interface EntryReasonResponse {
 
 export interface EntryReasonCreateRequest {
   description: string;
+  userIdEdit: number;
 }
 
 export interface EntryReasonUpdateRequest {
   description: string;
   status: Status;
+  userIdEdit: number;
 }
 
 export interface EntryReasonQueryFilter {
