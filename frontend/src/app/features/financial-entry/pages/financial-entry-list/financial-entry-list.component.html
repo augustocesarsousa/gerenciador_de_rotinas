@@ -1,8 +1,8 @@
 <div class="p-4 max-w-screen overflow-x-hidden">
-  <h1 class="text-xl font-bold mb-4 text-gray-900">Consulta de lançamentos</h1>
+  <h1 class="text-2xl font-bold mb-4 text-gray-900">Fluxo de Caixa</h1>
 
   <!-- Formulário de Filtros -->
-  <form [formGroup]="searchForm" (ngSubmit)="getAllFinancialEntries()" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <!-- Período: Data Inicial -->
     <mat-form-field appearance="outline">
       <mat-label>Data Inicial</mat-label>
@@ -81,26 +81,39 @@
       </mat-select>
     </mat-form-field>
 
-    <!-- Botões -->
-    <div class="sm:col-span-2 lg:col-span-4 flex items-start gap-3">
-      <button
-        mat-flat-button
-        type="submit"
-        class="bg-blue-600! hover:bg-blue-700! text-white! rounded-full px-8 py-2 flex items-center justify-center gap-1 shadow-md transition duration-200"
-      >
-        <mat-icon>search</mat-icon>
-        Pesquisar
-      </button>
+    <!-- Barra de Ações: Botões e Indicador de Saldo -->
+    <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button
+          mat-flat-button
+          type="submit"
+          class="bg-blue-600! hover:bg-blue-700! text-white! rounded-full px-8 py-2 flex items-center justify-center gap-1 shadow-md transition duration-200"
+        >
+          <mat-icon>search</mat-icon>
+          Pesquisar
+        </button>
 
-      <button
-        mat-flat-button
-        type="button"
-        [routerLink]="['/financeiro/lancamentos/novo']"
-        class="bg-emerald-600! hover:bg-emerald-700! text-white! rounded-full px-8 py-2 flex items-center justify-center gap-1 shadow-md transition duration-200"
-      >
-        <mat-icon>add</mat-icon>
-        Cadastrar
-      </button>
+        <button
+          mat-flat-button
+          type="button"
+          [routerLink]="['/financeiro/lancamentos/novo']"
+          class="bg-emerald-600! hover:bg-emerald-700! text-white! rounded-full px-8 py-2 flex items-center justify-center gap-1 shadow-md transition duration-200"
+        >
+          <mat-icon>add</mat-icon>
+          Cadastrar
+        </button>
+      </div>
+
+      <!-- Indicador de Saldo alinhado à extrema direita -->
+      <div class="flex items-baseline gap-2 ml-auto">
+        <span class="font-extrabold text-2xl text-gray-900 tracking-tight">SALDO:</span>
+        <span
+          class="font-black text-2xl sm:text-3xl transition-colors duration-200"
+          [ngClass]="displayedBalance() >= 0 ? 'text-emerald-600' : 'text-red-600'"
+        >
+          {{ displayedBalance() | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </span>
+      </div>
     </div>
   </form>
 
