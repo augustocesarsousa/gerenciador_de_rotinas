@@ -1,5 +1,6 @@
 package com.acsousa.gerenciador_de_rotinas.domain.bankaccount.services;
 
+import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BalanceSummaryResponse;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BankAccountCreateRecord;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BankAccountResponseRecord;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BankAccountUpdateRecord;
@@ -19,6 +20,7 @@ public class BankAccountService {
     private final FindAllBankAccountsUseCase findAllBankAccountsUseCase;
     private final ToggleBankAccountStatusUseCase toggleBankAccountStatusUseCase;
     private final DeleteBankAccountUseCase deleteBankAccountUseCase;
+    private final GetBalanceSummaryUseCase getBalanceSummaryUseCase;
 
     public BankAccountResponseRecord create(BankAccountCreateRecord createRecord) {
         return createBankAccountUseCase.execute(createRecord);
@@ -42,5 +44,9 @@ public class BankAccountService {
 
     public void delete(Long id) {
         deleteBankAccountUseCase.execute(id);
+    }
+
+    public BalanceSummaryResponse getBalanceSummary(Long bankAccountId) {
+        return getBalanceSummaryUseCase.execute(bankAccountId);
     }
 }

@@ -1,6 +1,7 @@
 package com.acsousa.gerenciador_de_rotinas.domain.bankaccount.controllers;
 
 import com.acsousa.gerenciador_de_rotinas.common.records.PageResponseRecord;
+import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BalanceSummaryResponse;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BankAccountCreateRecord;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BankAccountResponseRecord;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.BankAccountUpdateRecord;
@@ -52,6 +53,16 @@ public class BankAccountController {
     @GetMapping("/{id}")
     public ResponseEntity<BankAccountResponseRecord> findById(@PathVariable(value = "id") Long id) {
         return ResponseEntity.status(HttpStatus.OK).body(bankAccountService.findById(id));
+    }
+
+    @Operation(summary = "Obter sumário de saldos", description = "Retorna o saldo consolidado de contas ativas e os saldos individuais para fluxo de caixa")
+    @ApiResponse(responseCode = "200", description = "Sumário de saldos recuperado com sucesso")
+    @ApiResponse(responseCode = "404", description = "Conta bancária não encontrada")
+    @ApiResponse(responseCode = "400", description = "Conta bancária informada não está ativa")
+    @GetMapping("/balances/summary")
+    public ResponseEntity<BalanceSummaryResponse> getBalanceSummary(
+            @RequestParam(value = "bankAccountId", required = false) Long bankAccountId) {
+        return ResponseEntity.status(HttpStatus.OK).body(bankAccountService.getBalanceSummary(bankAccountId));
     }
 
     @Operation(summary = "Listar contas bancárias paginado", description = "Retorna uma lista paginada de contas bancárias aplicando filtros de consulta")
