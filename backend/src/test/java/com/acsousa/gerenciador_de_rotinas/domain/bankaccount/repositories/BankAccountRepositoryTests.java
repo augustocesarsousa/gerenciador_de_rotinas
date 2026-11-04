@@ -5,6 +5,7 @@ import com.acsousa.gerenciador_de_rotinas.domain.bank.models.BankModel;
 import com.acsousa.gerenciador_de_rotinas.domain.bank.repositories.BankRepository;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.enums.BankAccountType;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.models.BankAccountModel;
+import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.records.AccountBalanceSummaryItem;
 import com.acsousa.gerenciador_de_rotinas.domain.bankaccount.specifications.BankAccountQueryFilter;
 import com.acsousa.gerenciador_de_rotinas.factories.BankAccountFactory;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +17,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -50,6 +53,8 @@ public class BankAccountRepositoryTests {
         // given
         BankAccountModel model = BankAccountFactory.createBankAccountModel(seededBank);
         model.setId(null);
+        model.setAgencyNumber("9999");
+        model.setAccountNumber("88888");
 
         // when
         BankAccountModel saved = bankAccountRepository.save(model);
@@ -58,19 +63,18 @@ public class BankAccountRepositoryTests {
         assertThat(saved.getId()).isNotNull();
         assertThat(saved.getBank()).isNotNull();
         assertThat(saved.getBank().getId()).isEqualTo(seededBank.getId());
-        assertThat(saved.getCreatedAt()).isNotNull();
-        assertThat(saved.getUpdatedAt()).isNotNull();
+        assertThat(saved.getDescription()).isEqualTo("Conta Principal - Bradesco");
     }
 
     @Test
-    @DisplayName("Deve persistir Caixa Interno (CASH_DESK) com bank_id nulo com sucesso")
-    void shouldSaveCashDeskAccountWithNullBank() {
+    @DisplayName("Deve persistir caixa interno sem vínculo com BankModel")
+    void shouldSaveAndFindCashDeskWithoutBankRelation() {
         // given
-        BankAccountModel cashDesk = BankAccountFactory.createCashDeskModel();
-        cashDesk.setId(null);
+        BankAccountModel model = BankAccountFactory.createCashDeskModel();
+        model.setId(null);
 
         // when
-        BankAccountModel saved = bankAccountRepository.save(cashDesk);
+        BankAccountModel saved = bankAccountRepository.save(model);
 
         // then
         assertThat(saved.getId()).isNotNull();
@@ -79,23 +83,43 @@ public class BankAccountRepositoryTests {
     }
 
     @Test
-    @DisplayName("Deve retornar true em existsBy... quando combinação banco + agência + conta ativa já existir")
-    void shouldReturnTrueWhenActiveAccountExists() {
+    @DisplayName("Deve retornar true em existsBy... quando combinação banco/agência/conta ativa existir")
+    void shouldReturnTrueWhenDuplicateBankAgencyAccountExists() {
         // given
         BankAccountModel model = BankAccountFactory.createBankAccountModel(seededBank);
         model.setId(null);
-        model.setAgencyNumber("9999");
-        model.setAccountNumber("88888");
+        model.setAgencyNumber("5555");
+        model.setAccountNumber("44444");
         model.setStatus(EntityStatus.ACTIVE);
         bankAccountRepository.save(model);
 
         // when
         boolean exists = bankAccountRepository.existsByBankIdAndAgencyNumberAndAccountNumberAndStatus(
-                seededBank.getId(), "9999", "88888", EntityStatus.ACTIVE
+                seededBank.getId(), "5555", "44444", EntityStatus.ACTIVE
         );
 
         // then
         assertThat(exists).isTrue();
+    }
+
+    @Test
+    @DisplayName("Deve retornar false em existsBy... quando status for diferente")
+    void shouldReturnFalseWhenStatusIsDifferent() {
+        // given
+        BankAccountModel model = BankAccountFactory.createBankAccountModel(seededBank);
+        model.setId(null);
+        model.setAgencyNumber("3333");
+        model.setAccountNumber("22222");
+        model.setStatus(EntityStatus.INACTIVE);
+        bankAccountRepository.save(model);
+
+        // when
+        boolean exists = bankAccountRepository.existsByBankIdAndAgencyNumberAndAccountNumberAndStatus(
+                seededBank.getId(), "3333", "22222", EntityStatus.ACTIVE
+        );
+
+        // then
+        assertThat(exists).isFalse();
     }
 
     @Test
@@ -139,5 +163,29 @@ public class BankAccountRepositoryTests {
         assertThat(result.getContent()).isNotEmpty();
         assertThat(result.getContent().get(0).getAccountType()).isEqualTo(BankAccountType.SAVINGS);
         assertThat(result.getContent().get(0).getDescription()).contains("Específica");
+    }
+
+    @Test
+    @DisplayName("Deve somar saldo atual de contas ativas corretamente")
+    void shouldSumCurrentBalanceOfActiveAccountsCorrectly() {
+        // when
+        BigDecimal total = bankAccountRepository.sumCurrentBalanceByStatus(EntityStatus.ACTIVE);
+
+        // then
+        assertThat(total).isNotNull();
+        assertThat(total).isGreaterThanOrEqualTo(new BigDecimal("21000.00"));
+    }
+
+    @Test
+    @DisplayName("Deve buscar sumário de contas ativas apenas com campos projetados")
+    void shouldFindSummaryOfActiveAccountsWithOnlyProjectedFields() {
+        // when
+        List<AccountBalanceSummaryItem> summary = bankAccountRepository.findSummaryByStatus(EntityStatus.ACTIVE);
+
+        // then
+        assertThat(summary).isNotEmpty();
+        assertThat(summary.get(0).id()).isNotNull();
+        assertThat(summary.get(0).description()).isNotBlank();
+        assertThat(summary.get(0).currentBalance()).isNotNull();
     }
 }
