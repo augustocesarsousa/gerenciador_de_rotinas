@@ -22,7 +22,7 @@ import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping({"/api/v1/payment-methods", "/payment-methods"})
+@RequestMapping({ "/payment-methods" })
 @RequiredArgsConstructor
 @Tag(name = "Formas de Pagamento", description = "Endpoints para gerenciamento cadastral de formas de pagamento")
 public class PaymentMethodController {
@@ -32,9 +32,11 @@ public class PaymentMethodController {
     @ApiResponse(responseCode = "201", description = "Forma de pagamento cadastrada com sucesso")
     @ApiResponse(responseCode = "422", description = "Regra de negócio violada ou descrição duplicada")
     @PostMapping
-    public ResponseEntity<PaymentMethodResponseRecord> create(@Valid @RequestBody PaymentMethodCreateRecord createRecord) {
+    public ResponseEntity<PaymentMethodResponseRecord> create(
+            @Valid @RequestBody PaymentMethodCreateRecord createRecord) {
         PaymentMethodResponseRecord created = paymentMethodService.create(createRecord);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id())
+                .toUri();
         return ResponseEntity.created(location).body(created);
     }
 

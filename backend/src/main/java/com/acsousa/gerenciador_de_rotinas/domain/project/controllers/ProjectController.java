@@ -22,7 +22,7 @@ import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping({"/api/v1/projects", "/projects"})
+@RequestMapping({ "/projects" })
 @RequiredArgsConstructor
 @Tag(name = "Projetos", description = "Endpoints para gerenciamento cadastral de projetos")
 public class ProjectController {
@@ -34,7 +34,8 @@ public class ProjectController {
     @PostMapping
     public ResponseEntity<ProjectResponseRecord> create(@Valid @RequestBody ProjectCreateRecord createRecord) {
         ProjectResponseRecord created = projectService.create(createRecord);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id())
+                .toUri();
         return ResponseEntity.created(location).body(created);
     }
 

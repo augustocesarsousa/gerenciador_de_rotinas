@@ -22,7 +22,7 @@ import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping({"/api/v1/entry-reasons", "/entry-reasons"})
+@RequestMapping({ "/entry-reasons" })
 @RequiredArgsConstructor
 @Tag(name = "Motivos de Lançamento", description = "Endpoints para gerenciamento cadastral de motivos de lançamentos")
 public class EntryReasonController {
@@ -34,7 +34,8 @@ public class EntryReasonController {
     @PostMapping
     public ResponseEntity<EntryReasonResponseRecord> create(@Valid @RequestBody EntryReasonCreateRecord createRecord) {
         EntryReasonResponseRecord created = entryReasonService.create(createRecord);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id())
+                .toUri();
         return ResponseEntity.created(location).body(created);
     }
 

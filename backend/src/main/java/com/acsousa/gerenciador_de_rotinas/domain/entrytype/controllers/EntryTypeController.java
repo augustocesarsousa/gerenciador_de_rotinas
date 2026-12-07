@@ -22,7 +22,7 @@ import java.util.List;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping({"/api/v1/entry-types", "/entry-types"})
+@RequestMapping({ "/entry-types" })
 @RequiredArgsConstructor
 @Tag(name = "Tipos de Lançamento", description = "Endpoints para gerenciamento cadastral de tipos de lançamentos")
 public class EntryTypeController {
@@ -34,7 +34,8 @@ public class EntryTypeController {
     @PostMapping
     public ResponseEntity<EntryTypeResponseRecord> create(@Valid @RequestBody EntryTypeCreateRecord createRecord) {
         EntryTypeResponseRecord created = entryTypeService.create(createRecord);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id())
+                .toUri();
         return ResponseEntity.created(location).body(created);
     }
 

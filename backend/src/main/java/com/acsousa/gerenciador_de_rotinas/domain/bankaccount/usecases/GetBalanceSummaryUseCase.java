@@ -42,3 +42,4 @@ public class GetBalanceSummaryUseCase {
         return new BalanceSummaryResponse(totalBalance, account.getCurrentBalance(), accounts);
     }
 }
+

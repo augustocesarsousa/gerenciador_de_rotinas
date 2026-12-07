@@ -22,7 +22,7 @@ import java.net.URI;
 
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
-@RequestMapping({"/api/v1/financial-entries", "/financial-entries"})
+@RequestMapping({ "/financial-entries" })
 @RequiredArgsConstructor
 @Tag(name = "Lançamentos Financeiros", description = "Endpoints para gerenciamento do fluxo de caixa e lançamentos financeiros")
 public class FinancialEntryController {
@@ -33,9 +33,11 @@ public class FinancialEntryController {
     @ApiResponse(responseCode = "404", description = "Entidade de relacionamento (conta, pessoa, tipo, motivo, forma ou projeto) não encontrada")
     @ApiResponse(responseCode = "422", description = "Regra de negócio violada (ex: entidade inativa, valor negativo)")
     @PostMapping
-    public ResponseEntity<FinancialEntryResponseRecord> create(@Valid @RequestBody FinancialEntryCreateRecord createRecord) {
+    public ResponseEntity<FinancialEntryResponseRecord> create(
+            @Valid @RequestBody FinancialEntryCreateRecord createRecord) {
         FinancialEntryResponseRecord created = financialEntryService.create(createRecord);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id())
+                .toUri();
         return ResponseEntity.created(location).body(created);
     }
 
