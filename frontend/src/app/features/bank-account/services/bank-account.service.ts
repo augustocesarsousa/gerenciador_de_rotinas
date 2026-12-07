@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { IPage } from '../../../shared/interfaces/page.interface';
 import {
+  BalanceSummaryResponse,
   BankAccountCreateRequest,
   BankAccountQueryFilter,
   BankAccountResponse,
@@ -43,6 +44,14 @@ export class BankAccountService {
     }
 
     return this.http.get<IPage<BankAccountResponse>>(this.baseUrl, { params });
+  }
+
+  getBalanceSummary(bankAccountId?: number): Observable<BalanceSummaryResponse> {
+    let params = new HttpParams();
+    if (bankAccountId) {
+      params = params.set('bankAccountId', bankAccountId.toString());
+    }
+    return this.http.get<BalanceSummaryResponse>(`${this.baseUrl}/balances/summary`, { params });
   }
 
   findById(id: number): Observable<BankAccountResponse> {

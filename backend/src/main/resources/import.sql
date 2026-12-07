@@ -28,4 +28,29 @@ INSERT INTO tb_bank (code, ispb, name, short_name, status, created_at, updated_a
 INSERT INTO tb_bank (code, ispb, name, short_name, status, created_at, updated_at, user_id_edit) VALUES ('104', '00360305', 'Caixa Econômica Federal', 'Caixa', 0, '2025-01-01 00:00:00.000000', '2025-01-01 00:00:00.000000', 1);
 INSERT INTO tb_bank (code, ispb, name, short_name, status, created_at, updated_at, user_id_edit) VALUES ('237', '60746948', 'Banco Bradesco S.A.', 'Bradesco', 0, '2025-01-01 00:00:00.000000', '2025-01-01 00:00:00.000000', 1);
 INSERT INTO tb_bank (code, ispb, name, short_name, status, created_at, updated_at, user_id_edit) VALUES ('341', '60701190', 'Itaú Unibanco S.A.', 'Itaú', 0, '2025-01-01 00:00:00.000000', '2025-01-01 00:00:00.000000', 1);
-INSERT INTO tb_bank (code, ispb, name, short_name, status, created_at, updated_at, user_id_edit) VALUES ('260', '18236120', 'Nu Pagamentos S.A.', 'Nubank', 0, '2025-01-01 00:00:00.000000', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_bank (code, ispb, name, short_name, status, created_at, updated_at, user_id_edit) VALUES ('260', '18236120', 'Nu Pagamentos S.A.', 'Nubank', 0, '2025-01-01 00:00:00.000000', '2025-01-01 00:00:00.000000', 1);
+
+INSERT INTO tb_bank_account (bank_id, account_type, description, agency_number, agency_digit, account_number, account_digit, project_or_agreement, initial_balance, initial_balance_date, current_balance, version, status, created_at, updated_at, user_id_edit) VALUES (1, 'CHECKING', 'Conta Corrente - Banco do Brasil', '1234', '5', '123456', '7', null, 1000.00, '2025-01-01', 1000.00, 0, 'ACTIVE', '2025-01-01 00:00:00.000000', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_bank_account (bank_id, account_type, description, agency_number, agency_digit, account_number, account_digit, project_or_agreement, initial_balance, initial_balance_date, current_balance, version, status, created_at, updated_at, user_id_edit) VALUES (2, 'CHECKING', 'Conta Corrente - Caixa', '4321', '5', '654321', '7', null, 20000.00, '2025-01-01', 20000.00, 0, 'ACTIVE', '2025-01-01 00:00:00.000000', '2025-01-01 00:00:00.000000', 1);
+
+INSERT INTO tb_payment_method (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Pix', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_payment_method (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'DOC/TED', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_payment_method (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Depósito', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_payment_method (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Boleto', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+
+INSERT INTO tb_entry_type (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Prestação de Serviço', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_entry_type (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Doação', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_entry_type (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Uso e Consumo', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+
+INSERT INTO tb_entry_reason (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Internet', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_entry_reason (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Água', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_entry_reason (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Luz', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_entry_reason (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Telefone', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_entry_reason (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Reparo', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_entry_reason (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Outros', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+
+INSERT INTO tb_project (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Projeto 1', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_project (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Projeto 2', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_project (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Projeto 3', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+INSERT INTO tb_project (created_at,description,status,updated_at,user_id_edit) VALUES ('2025-01-01 00:00:00.000000', 'Projeto 4', 'ACTIVE', '2025-01-01 00:00:00.000000', 1);
+

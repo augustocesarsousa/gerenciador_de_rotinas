@@ -61,3 +61,15 @@ export interface BankAccountQueryFilter {
   status?: EntityStatus | '';
   search?: string;
 }
+
+export interface AccountBalanceSummaryItem {
+  id: number;
+  description: string;
+  currentBalance: number;
+}
+
+export interface BalanceSummaryResponse {
+  totalBalance: number;
+  selectedAccountBalance: number | null;
+  accounts: AccountBalanceSummaryItem[];
+}

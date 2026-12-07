@@ -73,6 +73,7 @@ public record BankAccountCreateRecord(
         entity.setProjectOrAgreement(this.projectOrAgreement != null && !this.projectOrAgreement.isBlank() ? this.projectOrAgreement.trim() : null);
         entity.setInitialBalance(this.initialBalance != null ? this.initialBalance : BigDecimal.ZERO);
         entity.setInitialBalanceDate(this.initialBalanceDate != null ? this.initialBalanceDate : LocalDate.now());
+        entity.setCurrentBalance(this.initialBalance != null ? this.initialBalance : BigDecimal.ZERO);
         entity.setStatus(this.status != null ? this.status : EntityStatus.ACTIVE);
         entity.setUserIdEdit(this.userIdEdit);
         return entity;
